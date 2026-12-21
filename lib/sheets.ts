@@ -7,9 +7,29 @@ import type { LogEntry, NewEntry, Plan, Session } from "./types";
 // Without the env vars below it falls back to an in-memory copy of the plan, so the app
 // runs locally with no setup.
 
-const SHEET_ID = process.env.GOOGLE_SHEET_ID;
-const EMAIL = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-const KEY = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+const SHEET_ID = process.env.GOOGLE_SHEET_ID?.trim();
+
+// Credentials: either the whole key file in GOOGLE_SERVICE_ACCOUNT_JSON,
+// or GOOGLE_SERVICE_ACCOUNT_EMAIL plus GOOGLE_PRIVATE_KEY.
+function credentials(): { email?: string; key?: string } {
+  const json = process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
+  if (json) {
+    const parsed = JSON.parse(json.startsWith("{") ? json : Buffer.from(json, "base64").toString("utf8"));
+    return { email: parsed.client_email, key: parsed.private_key };
+  }
+  return { email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim(), key: process.env.GOOGLE_PRIVATE_KEY };
+}
+
+/** Undo what pasting into a dashboard tends to do to a PEM key: quotes, a trailing comma, literal \n. */
+function cleanKey(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  let key = raw.trim().replace(/,$/, "");
+  if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) key = key.slice(1, -1);
+  return key.replace(/\\n/g, "\n").trim() + "\n";
+}
+
+const { email: EMAIL, key: RAW_KEY } = credentials();
+const KEY = cleanKey(RAW_KEY);
 const API = "https://sheets.googleapis.com/v4/spreadsheets";
 
 export const usingMock = !(SHEET_ID && EMAIL && KEY);
@@ -39,7 +59,7 @@ async function readRows(): Promise<{ exercises: Rows; log: Rows }> {
   if (usingMock) return { exercises: MOCK_EXERCISES, log: mockLog };
   const q = new URLSearchParams();
   q.append("ranges", "Exercises!A2:F200");
-  q.append("ranges", "Log!A2:E");
+  q.append("ranges", "Log!A2:F");
   const data = await google(`/values:batchGet?${q}`);
   const [exercises, log] = data.valueRanges as { values?: Rows }[];
   return { exercises: exercises.values ?? [], log: log.values ?? [] };
@@ -59,7 +79,7 @@ export async function getPlan(): Promise<Plan> {
     const date = toISO(r[0] ?? "");
     const exercise = (r[2] ?? "").trim();
     if (!date || !exercise) return [];
-    return [{ date, session: (r[1] ?? "").trim(), exercise, weight: num(r[3]), reps: r[4] ?? "" }];
+    return [{ date, session: (r[1] ?? "").trim(), exercise, weight: num(r[3]), reps: r[4] ?? "", note: r[5] ?? "" }];
   });
 
   const last = new Map<string, number>();
@@ -87,11 +107,13 @@ export async function getPlan(): Promise<Plan> {
 
 export async function addEntry(entry: NewEntry): Promise<LogEntry> {
   const row: LogEntry = { date: todayISO(), ...entry };
-  const values = [[row.date, row.session, row.exercise, row.weight ?? "", row.reps, ""]];
+  // USER_ENTERED turns text starting with = + @ into a formula; a leading ' keeps it text.
+  const text = (s: string) => (/^[=+@]/.test(s) ? `'${s}` : s);
+  const values = [[row.date, text(row.session), text(row.exercise), row.weight ?? "", text(row.reps), text(row.note)]];
   if (usingMock) {
     mockLog.push(values[0].map(String));
   } else {
-    await google(`/values/${encodeURIComponent("Log!A:F")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+    await google(`/values/${encodeURIComponent("Log!A:F")}:append?valueInputOption=USER_ENTERED&insertDataOption=OVERWRITE`, {
       method: "POST",
       body: JSON.stringify({ values }),
     });

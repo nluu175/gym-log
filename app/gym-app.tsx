@@ -15,6 +15,8 @@ export default function GymApp() {
   const [openPick, setOpenPick] = useState<{ session: string; exercise: string | null } | null>(null);
   const [weights, setWeights] = useState<Record<string, number>>({});
   const [reps, setReps] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [noteOpen, setNoteOpen] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState<string | null>(null);
 
   const router = useRouter();
@@ -64,7 +66,7 @@ export default function GymApp() {
   async function log(ex: Exercise) {
     if (!plan || !session) return;
     const weight = ex.kind === "weight" ? (weights[ex.name] ?? ex.last ?? 0) : null;
-    const entry = { session: session.name, exercise: ex.name, weight, reps: reps[ex.name] ?? ex.target };
+    const entry = { session: session.name, exercise: ex.name, weight, reps: reps[ex.name] ?? ex.target, note: notes[ex.name] ?? "" };
     setSaving(ex.name);
     setError(null);
     try {
@@ -86,6 +88,8 @@ export default function GymApp() {
         todayLog: [...plan.todayLog, data as LogEntry],
         daysThisWeek: plan.daysThisWeek + (firstToday ? 1 : 0),
       });
+      setNotes({ ...notes, [ex.name]: "" });
+      setNoteOpen({ ...noteOpen, [ex.name]: false });
       // Move on to the next exercise that isn't logged yet.
       const i = session.exercises.indexOf(ex);
       const next = [...session.exercises.slice(i + 1), ...session.exercises.slice(0, i)].find(
@@ -182,6 +186,7 @@ export default function GymApp() {
                         {ex.target || "No weight"}
                         {ex.kind === "weight" && ex.last !== null ? ` · last ${ex.last} lb` : ""}
                       </span>
+                      {done?.note && <span className="mt-0.5 block truncate text-sm italic text-zinc-400">{done.note}</span>}
                     </span>
                     {done && (
                       <span className="text-sm font-medium text-lime-300">{done.weight !== null ? `${done.weight} lb` : "Done"}</span>
@@ -210,6 +215,24 @@ export default function GymApp() {
                             +
                           </Stepper>
                         </div>
+                      )}
+                      {noteOpen[ex.name] ? (
+                        <input
+                          autoFocus
+                          value={notes[ex.name] ?? ""}
+                          onChange={(e) => setNotes({ ...notes, [ex.name]: e.target.value })}
+                          placeholder="40 / 45 / 50, last set to failure"
+                          aria-label="Note"
+                          maxLength={300}
+                          className="rounded-xl bg-zinc-950 px-4 py-3 text-zinc-200 outline-none placeholder:text-zinc-600 focus:ring-1 focus:ring-zinc-600"
+                        />
+                      ) : (
+                        <button
+                          onClick={() => setNoteOpen({ ...noteOpen, [ex.name]: true })}
+                          className="self-start py-1 text-sm text-zinc-400 underline-offset-4 active:text-zinc-200 hover:underline"
+                        >
+                          + Add note
+                        </button>
                       )}
                       <div className="flex gap-2">
                         <input

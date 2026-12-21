@@ -32,9 +32,12 @@ npm run dev
 3. Open your Gym Log sheet, click **Share**, and add the service account's email (`…@….iam.gserviceaccount.com`) as an **Editor**.
 4. Set these environment variables (in `.env.local`, and in Vercel under **Settings → Environment Variables**):
    - `GOOGLE_SHEET_ID`: the id from the sheet's URL
-   - `GOOGLE_SERVICE_ACCOUNT_EMAIL`: `client_email` from the key file
-   - `GOOGLE_PRIVATE_KEY`: `private_key` from the key file, including the `\n` sequences
+   - `GOOGLE_SERVICE_ACCOUNT_JSON`: the whole key file, pasted as is (simplest), **or** both of:
+     - `GOOGLE_SERVICE_ACCOUNT_EMAIL`: `client_email` from the key file
+     - `GOOGLE_PRIVATE_KEY`: `private_key` from the key file, including the `\n` sequences
    - `APP_PASSWORD`: a passcode of your choice
+
+   A `DECODER routines::unsupported` error means the key arrived mangled, most often with quotes around it. The app strips stray quotes, but pasting the whole file into `GOOGLE_SERVICE_ACCOUNT_JSON` avoids the problem.
 
 Never commit the key file or `.env.local` (`.gitignore` already excludes `.env*` files).
 

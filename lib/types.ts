@@ -19,6 +19,7 @@ export type LogEntry = {
   exercise: string;
   weight: number | null;
   reps: string;
+  note: string;
 };
 
 export type Plan = {
@@ -35,4 +36,5 @@ export type NewEntry = {
   exercise: string;
   weight: number | null;
   reps: string;
+  note: string;
 };

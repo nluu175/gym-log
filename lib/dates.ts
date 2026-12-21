@@ -23,6 +23,10 @@ export function weekStartISO(iso: string): string {
 export function toISO(value: string): string | null {
   const v = value.trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10);
+  // A date cell without a date format comes back as a serial number: days since 1899-12-30.
+  if (/^\d{5}(\.\d+)?$/.test(v)) {
+    return new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 86400000).toISOString().slice(0, 10);
+  }
   const parsed = new Date(v);
   return isNaN(parsed.getTime()) ? null : todayISO(parsed);
 }
