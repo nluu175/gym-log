@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Gym log",
-  description: "Log each exercise and weight to your Gym Log sheet.",
+  description: "Log your sets, weights and workouts.",
   appleWebApp: { capable: true, title: "Gym log", statusBarStyle: "black-translucent" },
 };
 
