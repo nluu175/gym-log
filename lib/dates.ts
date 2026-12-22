@@ -19,14 +19,21 @@ export function weekStartISO(iso: string): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Normalises the date strings a sheet can hold ("2026-12-14", "12/14/2026", ...) to yyyy-mm-dd. */
-export function toISO(value: string): string | null {
-  const v = value.trim();
-  if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10);
-  // A date cell without a date format comes back as a serial number: days since 1899-12-30.
-  if (/^\d{5}(\.\d+)?$/.test(v)) {
-    return new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 86400000).toISOString().slice(0, 10);
-  }
-  const parsed = new Date(v);
-  return isNaN(parsed.getTime()) ? null : todayISO(parsed);
+export function addDays(iso: string, days: number): string {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** A yyyy-mm-dd string as the Date Postgres stores in a DATE column (UTC midnight). */
+export function toDbDate(iso: string): Date {
+  return new Date(iso + "T00:00:00Z");
+}
+
+export function fromDbDate(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+export function isISODate(v: unknown): v is string {
+  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z"));
 }

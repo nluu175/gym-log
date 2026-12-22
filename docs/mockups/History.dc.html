@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>History calendar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#bef264}a:hover{color:#d9f99d}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #09090b; color: #f4f4f5; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 56px 16px 16px">
+    <header style="display: flex; align-items: flex-end; justify-content: space-between; padding: 0 4px">
+      <div>
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em">History</h1>
+        <p style="margin: 2px 0 0; font-size: 14px; color: #a1a1aa">11 workouts in December</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 2px">
+        <button aria-label="Previous month" style="width: 44px; height: 44px; border: 0; border-radius: 999px; background: none; color: #f4f4f5; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <span style="font-size: 16px; font-weight: 600; min-width: 72px; text-align: center">Dec 2026</span>
+        <button aria-label="Next month" style="width: 44px; height: 44px; border: 0; border-radius: 999px; background: none; color: #52525b; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section aria-label="December 2026" style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{dow}}" as="d" hint-placeholder-count="7">
+          <span style="text-align: center; font-size: 12px; color: #a1a1aa; padding-bottom: 4px">{{d}}</span>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+          <sc-if value="{{c.blank}}" hint-placeholder-val="{{false}}">
+            <span style="height: 48px"></span>
+          </sc-if>
+          <sc-if value="{{c.real}}" hint-placeholder-val="{{true}}">
+            <button aria-label="{{c.aria}}" style="{{c.style}}">
+              <span>{{c.n}}</span>
+              <span style="{{c.dot}}"></span>
+            </button>
+          </sc-if>
+        </sc-for>
+      </div>
+    </section>
+
+    <a href="DayDetail.dc.html" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: #18181b; color: #f4f4f5; text-decoration: none">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div>
+          <p style="margin: 0; font-size: 13px; color: #a1a1aa">Saturday, Dec 19</p>
+          <p style="margin: 2px 0 0; font-size: 18px; font-weight: 600">Legs</p>
+        </div>
+        <span style="display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 500; color: #bef264">Open
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </span>
+      </div>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{summary}}" as="s" hint-placeholder-count="4">
+          <li style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px">
+            <span style="color: #d4d4d8">{{s.name}}</span>
+            <span style="color: #a1a1aa; font-variant-numeric: tabular-nums">{{s.sets}}</span>
+          </li>
+        </sc-for>
+      </ul>
+    </a>
+  </div>
+
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #27272a; padding: 8px 0 28px; background: #09090b">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #a1a1aa; text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
+      Today
+    </a>
+    <a href="History.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #bef264; text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      History
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const trained = { 1: 'Push', 3: 'Pull + Biceps', 5: 'Legs', 8: 'Push', 9: 'Mat abs', 10: 'Pull + Biceps', 11: 'Biceps + Core + Cardio', 12: 'Legs', 15: 'Push', 17: 'Pull + Biceps', 19: 'Legs' };
+    const selected = 19, today = 21;
+    const base = 'height: 48px; width: 100%; border: 0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 15px; font-weight: 600; box-sizing: border-box; font-family: inherit; font-variant-numeric: tabular-nums;';
+    const dotOn = 'width: 5px; height: 5px; border-radius: 999px; background: #bef264;';
+    const dotDark = 'width: 5px; height: 5px; border-radius: 999px; background: #09090b;';
+    const dotOff = 'width: 5px; height: 5px;';
+    const cells = [{ blank: true, real: false }];
+    for (let n = 1; n <= 31; n++) {
+      const t = trained[n];
+      let style = base + ' background: transparent; color: #a1a1aa;';
+      let dot = dotOff;
+      if (t) { style = base + ' background: #18181b; color: #f4f4f5;'; dot = dotOn; }
+      if (n === today) style = base + ' background: transparent; color: #f4f4f5; box-shadow: inset 0 0 0 2px #bef264;';
+      if (n > today) style = base + ' background: transparent; color: #52525b;';
+      if (n === selected) { style = base + ' background: #bef264; color: #09090b;'; dot = dotDark; }
+      cells.push({ blank: false, real: true, n, style, dot, aria: 'Dec ' + n + (t ? ', ' + t : '') });
+    }
+    while (cells.length < 35) cells.push({ blank: true, real: false });
+    return {
+      dow: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+      cells,
+      summary: [
+        { name: 'Smith Machine Squat', sets: '135, 145, 145' },
+        { name: 'Romanian Deadlift', sets: '135, 145, 155' },
+        { name: 'Bulgarian Split Squat', sets: '30, 30, 30' },
+        { name: 'Leg Curl · +3 more', sets: '80, 85, 85' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

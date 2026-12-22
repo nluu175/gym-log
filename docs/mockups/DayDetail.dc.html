@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Past day: review and edit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#bef264}a:hover{color:#d9f99d}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #09090b; color: #f4f4f5; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px; padding: 44px 16px 24px; overflow: hidden">
+  <header style="display: flex; align-items: center; justify-content: space-between">
+    <a href="History.dc.html" style="min-height: 44px; margin-left: -6px; display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 500; text-decoration: none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      History
+    </a>
+    <button aria-label="More: change date, delete workout" style="width: 44px; height: 44px; border: 0; border-radius: 999px; background: none; color: #f4f4f5; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+  </header>
+
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+    <div>
+      <p style="margin: 0; font-size: 14px; color: #a1a1aa">Saturday, Dec 19</p>
+      <h1 style="margin: 2px 0 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em">Legs</h1>
+    </div>
+    <p style="margin: 0 0 4px; font-size: 14px; color: #a1a1aa">6 exercises · 18 sets</p>
+  </div>
+
+  <p style="margin: 0; font-size: 13px; color: #a1a1aa">Tap a set to change it.</p>
+
+  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{exercises}}" as="e" hint-placeholder-count="4">
+      <li style="background: #18181b; border-radius: 18px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+          <span style="font-size: 16px; font-weight: 600">{{e.name}}</span>
+          <sc-if value="{{e.note}}" hint-placeholder-val="{{false}}">
+            <span style="font-size: 13px; font-style: italic; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px">{{e.note}}</span>
+          </sc-if>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{e.sets}}" as="s" hint-placeholder-count="3">
+            <a href="EditSet.dc.html" aria-label="Edit set: {{s.label}}" style="{{s.style}}">{{s.label}}</a>
+          </sc-for>
+          <button aria-label="Add a set to {{e.name}}" style="min-width: 44px; height: 40px; padding: 0 12px; border: 1px dashed #3f3f46; border-radius: 12px; background: none; color: #a1a1aa; font-size: 18px">+</button>
+        </div>
+      </li>
+    </sc-for>
+  </ul>
+
+  <a href="AddExercise.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 16px; border: 1px dashed #3f3f46; color: #d4d4d8; font-size: 15px; font-weight: 500; text-decoration: none">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Add exercise to this day
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chip = 'height: 40px; padding: 0 10px; display: flex; align-items: center; border-radius: 12px; background: #09090b; color: #f4f4f5; text-decoration: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums;';
+    const picked = chip + ' box-shadow: inset 0 0 0 1.5px #bef264;';
+    const mk = (pairs, hi) => pairs.map(([w, r], i) => ({ label: w + ' × ' + r, style: i === hi ? picked : chip }));
+    return {
+      exercises: [
+        { name: 'Smith Machine Squat', note: '', sets: mk([[135, 12], [145, 10], [145, 10]]) },
+        { name: 'Romanian Deadlift', note: 'grip gave out', sets: mk([[135, 12], [145, 10], [155, 8]], 1) },
+        { name: 'Bulgarian Split Squat', note: '', sets: mk([[30, 10], [30, 10], [30, 9]]) },
+        { name: 'Leg Curl', note: '', sets: mk([[80, 12], [85, 12], [85, 10]]) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

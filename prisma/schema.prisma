@@ -1,0 +1,51 @@
+// Two tables: the exercises you can do, and one Log row per set you did.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Kind {
+  weight // tracked as weight × reps
+  done   // just marked done (warm up, cardio, planks)
+}
+
+model Exercise {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  kind        Kind     @default(weight)
+  /// What to aim for, e.g. "3 x 12" or "15-20 min".
+  target      String   @default("")
+  /// Weight to start from (lb) until the first set is logged.
+  startWeight Float?
+  /// The preset days this exercise belongs to, e.g. {Push, "Pull + Biceps"}.
+  days        String[]
+  /// Order inside a day: lower comes first.
+  position    Int      @default(0)
+  /// One-off custom exercises: kept for their logs, left out of the picker.
+  hidden      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  logs        Log[]
+}
+
+model Log {
+  id         Int      @id @default(autoincrement())
+  /// The workout's calendar day, in the gym's time zone.
+  date       DateTime @db.Date
+  /// The preset picked when the workout started, or "" for an empty workout.
+  day        String   @default("")
+  exerciseId Int
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  /// lb; null for "done" exercises.
+  weight     Float?
+  reps       Int?
+  note       String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([date])
+  @@index([exerciseId, date])
+}

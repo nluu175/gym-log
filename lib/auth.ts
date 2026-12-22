@@ -1,4 +1,4 @@
-// A single shared passcode (APP_PASSWORD) protects the app, since it can write to your sheet.
+// A single shared passcode (APP_PASSWORD) protects the app, since it can change your workout log.
 // The cookie holds a SHA-256 of the passcode, never the passcode itself.
 // Uses Web Crypto so it runs both in the proxy and in route handlers.
 

@@ -47,3 +47,5 @@ next-env.d.ts
 *service-account*.json
 
 google-cloud-secret.json
+# prisma client (npm install runs prisma generate)
+/lib/generated/
