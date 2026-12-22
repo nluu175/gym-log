@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout in progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#bef264}a:hover{color:#d9f99d}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #09090b; color: #f4f4f5; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; padding: 44px 16px 24px; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px">
+    <a href="Main.dc.html" aria-label="Back to today" style="width: 44px; height: 44px; margin-left: -8px; display: flex; align-items: center; justify-content: center; color: #f4f4f5">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+    </a>
+    <div style="flex: 1; min-width: 0">
+      <h1 style="margin: 0"><a href="PickDay.dc.html" aria-label="Push, change day" style="display: inline-flex; align-items: center; gap: 4px; color: #f4f4f5; text-decoration: none; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Push<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a></h1>
+      <p style="margin: 0; font-size: 13px; color: #a1a1aa">Mon, Dec 21 · 2 of 7 done · 3 sets</p>
+    </div>
+    <a href="Main.dc.html" style="height: 40px; padding: 0 16px; display: flex; align-items: center; border-radius: 999px; background: #27272a; color: #f4f4f5; font-size: 15px; font-weight: 600; text-decoration: none">Finish</a>
+  </header>
+
+  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+    <li style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: rgba(24,24,27,0.6); border-radius: 18px">
+      <span aria-label="Done" style="width: 24px; height: 24px; border-radius: 999px; background: #bef264; display: flex; align-items: center; justify-content: center">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+      </span>
+      <span style="flex: 1; font-size: 16px; font-weight: 500; color: #a1a1aa">Warm up</span>
+      <span style="font-size: 14px; font-weight: 500; color: #bef264">Done</span>
+    </li>
+
+    <li style="background: #18181b; border-radius: 18px; box-shadow: inset 0 0 0 1px #3f3f46; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span aria-label="2 sets logged" style="width: 24px; height: 24px; border-radius: 999px; border: 2px solid #bef264; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #bef264">2</span>
+        <span style="flex: 1; min-width: 0">
+          <span style="display: block; font-size: 16px; font-weight: 600">Barbell Bench Press</span>
+          <span style="display: block; font-size: 13px; color: #a1a1aa">Target 3 x 12 · last time 115, 120, 120</span>
+        </span>
+      </div>
+
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{sets}}" as="s" hint-placeholder-count="2">
+          <li>
+            <a href="EditSet.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 12px; background: #09090b; color: #f4f4f5; text-decoration: none; font-size: 15px">
+              <span style="width: 40px; font-size: 13px; color: #a1a1aa">Set {{s.n}}</span>
+              <span style="flex: 1; font-weight: 600; font-variant-numeric: tabular-nums">{{s.weight}} lb <span style="font-weight: 400; color: #a1a1aa">× {{s.reps}}</span></span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/></svg>
+            </a>
+          </li>
+        </sc-for>
+      </ol>
+
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button aria-label="Less weight" style="width: 48px; height: 48px; border: 0; border-radius: 999px; background: #27272a; color: #f4f4f5; font-size: 24px">−</button>
+        <label style="flex: 1; height: 52px; border-radius: 14px; background: #09090b; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding-top: 6px; box-sizing: border-box">
+          <input aria-label="Weight in lb" value="120" inputmode="decimal" style="width: 76px; border: 0; background: transparent; color: #f4f4f5; text-align: center; font-size: 30px; font-weight: 600; outline: none; font-variant-numeric: tabular-nums">
+          <span style="font-size: 15px; color: #a1a1aa">lb</span>
+        </label>
+        <button aria-label="More weight" style="width: 48px; height: 48px; border: 0; border-radius: 999px; background: #27272a; color: #f4f4f5; font-size: 24px">+</button>
+      </div>
+
+      <div style="display: flex; gap: 8px">
+        <label style="width: 104px; height: 52px; border-radius: 14px; background: #09090b; display: flex; align-items: center; justify-content: center; gap: 4px">
+          <span style="font-size: 15px; color: #a1a1aa">×</span>
+          <input aria-label="Reps" value="10" inputmode="numeric" style="width: 34px; border: 0; background: transparent; color: #f4f4f5; text-align: center; font-size: 20px; font-weight: 600; outline: none">
+          <span style="font-size: 13px; color: #a1a1aa">reps</span>
+        </label>
+        <button style="flex: 1; height: 52px; border: 0; border-radius: 14px; background: #bef264; color: #09090b; font-size: 17px; font-weight: 600">Log set 3 · 120 lb</button>
+      </div>
+      <button style="align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; color: #a1a1aa; font-size: 14px">+ Add note</button>
+    </li>
+
+    <sc-for list="{{todo}}" as="t" hint-placeholder-count="3">
+      <li style="display: flex; align-items: center; gap: 12px; padding: 13px 16px; background: rgba(24,24,27,0.6); border-radius: 18px">
+        <span aria-label="Not started" style="width: 24px; height: 24px; border-radius: 999px; border: 1.5px solid #52525b; box-sizing: border-box"></span>
+        <span style="flex: 1; min-width: 0">
+          <span style="display: block; font-size: 16px; font-weight: 500">{{t.name}}</span>
+          <span style="display: block; font-size: 13px; color: #a1a1aa">{{t.meta}}</span>
+        </span>
+      </li>
+    </sc-for>
+  </ul>
+
+  <a href="AddExercise.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 16px; border: 1px dashed #3f3f46; color: #d4d4d8; font-size: 15px; font-weight: 500; text-decoration: none">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Add exercise
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      sets: [
+        { n: 1, weight: 115, reps: 12 },
+        { n: 2, weight: 120, reps: 10 }
+      ],
+      todo: [
+        { name: 'Dumbbell Incline Press', meta: '3 x 12 · last 40 lb' },
+        { name: 'Overhead Shoulder Press', meta: '3 x 12 · last 50 lb' },
+        { name: 'Lateral Raises', meta: '3 x 12 · last 15 lb' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
