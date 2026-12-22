@@ -19,6 +19,8 @@ The app expects two tabs:
 
 Each exercise starts at the last weight you logged for it, or at its `Start (lb)` value.
 
+A blank copy of the sheet with these tabs is in [Gym Log.xlsx](Gym%20Log.xlsx).
+
 ## Run it locally
 
 ```bash
