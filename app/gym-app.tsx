@@ -5,6 +5,8 @@ import { isISODate } from "@/lib/dates";
 import { api } from "@/lib/client";
 import type { Home } from "@/lib/types";
 import { DayView } from "./components/day-view";
+import { EditExercise } from "./components/edit-exercise";
+import { ExercisesView, type ExerciseTab } from "./components/exercises-view";
 import { HistoryView } from "./components/history-view";
 import { HomeView } from "./components/home-view";
 import { PickDay } from "./components/pick-day";
@@ -15,6 +17,8 @@ import { PickDay } from "./components/pick-day";
 //   #change/<date>      change the preset of a day's workout
 //   #day/<date>         a day's workout (live today, review otherwise)
 //   #history[/<yyyy-mm>] calendar
+//   #exercises[/<dayId>|all|hidden]  the exercise list
+//   #exercise/<id> | #exercise/new[/<dayId>]  edit or create an exercise
 const subscribe = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
   return () => window.removeEventListener("hashchange", cb);
@@ -123,6 +127,25 @@ export default function GymApp() {
   if (route === "history") {
     const month = /^\d{4}-\d{2}$/.test(arg) ? arg : home.today.slice(0, 7);
     return <HistoryView key={month} home={home} month={month} />;
+  }
+
+  if (route === "exercises") {
+    const tab: ExerciseTab =
+      arg === "all" || arg === "hidden"
+        ? arg
+        : home.presets.some((p) => String(p.id) === arg)
+          ? Number(arg)
+          : (home.presets[0]?.id ?? "all");
+    return <ExercisesView home={home} tab={tab} onChanged={load} />;
+  }
+
+  if (route === "exercise") {
+    const [first, second] = arg.split("/");
+    const exercise = home.exercises.find((e) => String(e.id) === first) ?? null;
+    if (first === "new" || exercise) {
+      const startDayId = first === "new" && home.presets.some((p) => String(p.id) === second) ? Number(second) : null;
+      return <EditExercise key={arg} home={home} exercise={exercise} startDayId={startDayId} onChanged={load} />;
+    }
   }
 
   return (

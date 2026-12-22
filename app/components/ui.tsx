@@ -29,6 +29,19 @@ export const CalendarIcon = svg(
     <path d="M3.5 10h17M8 3v4M16 3v4" />
   </>,
 );
+export const ListIcon = svg(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />);
+export const GripIcon = function GripIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      {[6, 12, 18].map((y) => (
+        <g key={y}>
+          <circle cx="9" cy={y} r="1.6" />
+          <circle cx="15" cy={y} r="1.6" />
+        </g>
+      ))}
+    </svg>
+  );
+};
 export const DumbbellIcon = svg(<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11" />);
 
 /** − [ value ] + */
@@ -81,8 +94,10 @@ export function Stepper({
   );
 }
 
-export function TabBar({ current }: { current: "today" | "history" }) {
-  const tab = (id: "today" | "history", href: string, label: string, Icon: (p: IconProps) => React.ReactNode) => (
+type Tab = "today" | "history" | "exercises";
+
+export function TabBar({ current }: { current: Tab }) {
+  const tab = (id: Tab, href: string, label: string, Icon: (p: IconProps) => React.ReactNode) => (
     <a
       href={href}
       aria-current={current === id ? "page" : undefined}
@@ -95,10 +110,11 @@ export function TabBar({ current }: { current: "today" | "history" }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 border-t border-zinc-800 bg-zinc-950/95 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-zinc-800 bg-zinc-950/95 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur"
     >
       {tab("today", "#", "Today", DumbbellIcon)}
       {tab("history", "#history", "History", CalendarIcon)}
+      {tab("exercises", "#exercises", "Exercises", ListIcon)}
     </nav>
   );
 }

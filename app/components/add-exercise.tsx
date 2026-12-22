@@ -11,7 +11,10 @@ export function AddExercise({
   exclude,
   onPick,
   onClose,
+  forDay,
 }: {
+  /** Adding to a preset day from the Exercises tab: new exercises are always kept. */
+  forDay?: string;
   exercises: ExerciseInfo[];
   exclude: Set<number>;
   onPick: (ex: ExerciseInfo, created: boolean) => void;
@@ -36,7 +39,7 @@ export function AddExercise({
     setBusy(true);
     setError(null);
     try {
-      onPick(await api<ExerciseInfo>("/api/exercises", { method: "POST", json: { name: n, kind, keep } }), true);
+      onPick(await api<ExerciseInfo>("/api/exercises", { method: "POST", json: { name: n, kind, keep: keep || !!forDay } }), true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save");
       setBusy(false);
@@ -47,7 +50,7 @@ export function AddExercise({
     <div role="dialog" aria-modal="true" aria-label="Add exercise" className="fixed inset-0 z-30 overflow-y-auto bg-zinc-950">
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10">
         <header className="flex items-center justify-between">
-          <h1 className="text-[22px] font-semibold tracking-tight">Add exercise</h1>
+          <h1 className="text-[22px] font-semibold tracking-tight">{forDay ? `Add to ${forDay}` : "Add exercise"}</h1>
           <button type="button" onClick={onClose} className="min-h-11 font-medium text-lime-300">
             Cancel
           </button>
@@ -91,7 +94,7 @@ export function AddExercise({
         <form onSubmit={create} className="flex flex-col gap-3 rounded-[18px] bg-zinc-900 p-4">
           <div>
             <h2 className="font-semibold">Something new?</h2>
-            <p className="text-sm text-zinc-400">Log an exercise that isn’t in your list.</p>
+            <p className="text-sm text-zinc-400">{forDay ? "Create an exercise and add it to this day." : "Log an exercise that isn’t in your list."}</p>
           </div>
           <input
             value={name}
@@ -120,19 +123,21 @@ export function AddExercise({
               </button>
             ))}
           </div>
-          <label className="flex min-h-11 items-center gap-3">
-            <span className="flex-1">
-              <span className="block text-[15px]">Keep in my exercise list</span>
-              <span className="block text-sm text-zinc-400">{keep ? "Shows up when you search next time" : "Off: only on this workout"}</span>
-            </span>
-            <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="peer sr-only" />
-            <span aria-hidden className="flex h-7 w-12 rounded-full bg-zinc-700 p-0.75 transition peer-checked:bg-lime-300 peer-focus-visible:ring-2 peer-focus-visible:ring-zinc-400">
-              <span className={`h-5.5 w-5.5 rounded-full bg-zinc-100 transition ${keep ? "translate-x-5" : ""}`} />
-            </span>
-          </label>
+          {!forDay && (
+            <label className="flex min-h-11 items-center gap-3">
+              <span className="flex-1">
+                <span className="block text-[15px]">Keep in my exercise list</span>
+                <span className="block text-sm text-zinc-400">{keep ? "Shows up when you search next time" : "Off: only on this workout"}</span>
+              </span>
+              <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="peer sr-only" />
+              <span aria-hidden className="flex h-7 w-12 rounded-full bg-zinc-700 p-0.75 transition peer-checked:bg-lime-300 peer-focus-visible:ring-2 peer-focus-visible:ring-zinc-400">
+                <span className={`h-5.5 w-5.5 rounded-full bg-zinc-100 transition ${keep ? "translate-x-5" : ""}`} />
+              </span>
+            </label>
+          )}
           {error && <p className="text-sm text-red-400">{error}</p>}
           <button disabled={busy} className="h-12 rounded-2xl bg-lime-300 font-semibold text-zinc-950 active:bg-lime-400 disabled:opacity-60">
-            {busy ? "Adding…" : "Add to workout"}
+            {busy ? "Adding…" : forDay ? `Add to ${forDay}` : "Add to workout"}
           </button>
         </form>
       </div>

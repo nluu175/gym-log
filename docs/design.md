@@ -11,26 +11,28 @@ How the Neon version works and why. Setup is in the [README](../README.md); the 
 
 ## Data model
 
-Two tables ([prisma/schema.prisma](../prisma/schema.prisma)).
+Four tables ([prisma/schema.prisma](../prisma/schema.prisma)).
 
 **Exercise**: everything you can log.
 
 | Column | Notes |
 | --- | --- |
-| `name` | unique, case-insensitive when creating custom exercises |
+| `name` | unique; a custom exercise added during a workout reuses an existing one with the same name (any case) |
 | `kind` | `weight` (weight × reps) or `done` (warm up, cardio, planks) |
 | `target` | free text, e.g. `3 x 12`; the reps after the `x` pre-fill the reps field |
 | `startWeight` | lb, used until the exercise has been logged once |
-| `days` | the preset days it belongs to; a day exists as long as one visible exercise names it |
-| `position` | order within a day |
-| `hidden` | one-off custom exercises: kept for their sets, left out of search |
+| `hidden` | retired and one-off exercises: kept for their sets, left out of search and of the day lists |
+
+**Day**: a preset day (Push, Legs, …), with `name` (unique) and `position` in the day list.
+
+**DayExercise**: which exercises a day has, and in what order (`position`). An exercise can be on several days, with its own place in each; its last weight is shared, since it's one exercise.
 
 **Log**: one row per set.
 
 | Column | Notes |
 | --- | --- |
 | `date` | the workout's calendar day (Postgres `DATE`) in `GYM_TIMEZONE` |
-| `day` | the preset chosen for the workout, `""` for an empty one; the same on every row of a date |
+| `day` | the day's name, `""` for an empty workout; the same on every row of a date. Text, not a link, so a workout keeps its name if the day is deleted; renaming a day renames its past workouts |
 | `exerciseId` | the exercise; an exercise with sets can't be deleted |
 | `weight`, `reps` | null for `done` exercises |
 | `note` | optional |
@@ -40,14 +42,16 @@ A workout is simply all the sets on one date. There is no workout table: one wor
 ## Rules
 
 - **Pre-filled weight and reps** for the next set: the last set of that exercise on the same day; else the last set of its most recent earlier workout; else `startWeight` and the target's reps.
-- **Up next**: the preset done least recently; one never done counts as oldest. **Change day** overrides it.
+- **Up next**: the day done least recently (one never done counts as oldest), among days with at least one exercise. **Change day** overrides it.
 - **A started workout with nothing logged** lives only in the browser (`localStorage`), so nothing is written until the first set.
 - **One-off exercises** are real `Exercise` rows with `hidden = true`. Creating one with the name of an existing exercise reuses that exercise.
-- **Order inside a day** comes from `position`. An exercise in two days has one position, so it can sit out of place in one of them. A third table (day, exercise, position) would fix this if it starts to matter.
+- **Order inside a day** comes from `DayExercise.position`, changed by dragging in the Exercises tab (the whole order is saved at once).
+- **Deleting**: a day can always be deleted (its exercises stay); an exercise only when it has no logged sets, otherwise it can be hidden.
 
 ## App structure
 
-- One client page (`app/gym-app.tsx`). Screens are picked from the URL hash (`#start`, `#change/<date>`, `#day/<date>`, `#history/<yyyy-mm>`), so the phone's back gesture works and there's no server rendering to wait on.
+- One client page (`app/gym-app.tsx`). Screens are picked from the URL hash (`#start`, `#change/<date>`, `#day/<date>`, `#history/<yyyy-mm>`, `#exercises/<day>`, `#exercise/<id>`), so the phone's back gesture works and there's no server rendering to wait on.
+- Three tabs: Today, History, Exercises.
 - The day screen has two modes: **today** (live logging, preset exercises listed with a stepper) and **any other day** (review: every set as a chip, tap to edit).
 - JSON route handlers under `app/api/`; all queries in `lib/data.ts`. Each route checks the passcode cookie; `proxy.ts` sends signed-out visitors to `/login`.
 - Prisma 7 with a driver adapter: Neon's serverless driver when the URL is a Neon host, node-postgres otherwise (a local Postgres or `prisma dev`).
@@ -55,7 +59,6 @@ A workout is simply all the sets on one date. There is no workout table: one wor
 
 ## Not built (yet)
 
-- A screen to edit preset days; for now, Prisma Studio or Neon's table view (see the README).
 - Importing the old Google Sheet's log.
 - Charts or progress over time.
 - kg.
