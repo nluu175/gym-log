@@ -27,13 +27,22 @@ Pick one of the two ways.
 
 **B. Directly at Neon.**
 
-1. Sign in at [console.neon.tech](https://console.neon.tech) and create a project (any name, a region close to you).
-2. Click **Connect**. Copy the connection string with **Connection pooling** on (its host has `-pooler`): this is `DATABASE_URL`. Turn pooling off and copy again: this is `DATABASE_URL_UNPOOLED`.
-3. In Vercel, **Settings → Environment Variables**, add both.
+1. Sign in at [console.neon.tech](https://console.neon.tech) and create a project: any name, Postgres version left as is, a region close to you (Neon Auth off: the app has its own passcode). The project starts with one branch, `production`.
+2. Click **Connect** (database `neondb`, role `neondb_owner` are fine), then **Show password**. Copy the string with **Connection pooling** on (its host has `-pooler`): this is `DATABASE_URL`. Turn pooling off and copy again: this is `DATABASE_URL_UNPOOLED`. You need both.
+3. In Vercel, **Settings → Environment Variables**, add both as **Secret**, environment **Production**. Paste only the `postgresql://…` text: no quotes, no line breaks.
+
+Tip: Vercel runs functions in Washington, D.C. by default. If your database is elsewhere (e.g. Oregon), set the function region to match under **Settings → Functions**.
 
 ### 2. A database for local development
 
-Don't point local development at your real log. In the Neon console (with option A, open it from Vercel: **Storage → your database → Open in Neon**), go to **Branches → New branch**, name it `dev`, and copy its two connection strings as in 1B.
+Don't point local development at your real log. In the Neon console (with option A, open it from Vercel: **Storage → your database → Open in Neon**), click **Create child branch** (or **Branches → New branch**):
+
+- **Name** `dev`, **Parent branch** `production`, **Branch data and schema**.
+- **Auto-delete: Never.** The default deletes the branch after a day, and everything that uses it stops working.
+
+Copy its two connection strings as in 1B (pooled and direct).
+
+With option B, also add them in Vercel as `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for the **Preview** environment. Preview deployments (every pushed branch) then use `dev`, and their build can run migrations. Without them a preview build fails at the migration step. (With option A and preview branching on, Vercel handles this.)
 
 Then:
 
@@ -48,7 +57,7 @@ Fill in `.env.local`:
 | `DATABASE_URL` | the `dev` branch's pooled string |
 | `DATABASE_URL_UNPOOLED` | the `dev` branch's direct string |
 | `APP_PASSWORD` | anything; leave it empty to skip the passcode locally |
-| `GYM_TIMEZONE` | your time zone, e.g. `America/Edmonton`; it decides what "today" is |
+| `GYM_TIMEZONE` | optional, defaults to `America/Edmonton`; the time zone that decides what "today" is |
 
 Next.js and the Prisma commands both read `.env.local`. It is git-ignored; never commit it.
 
@@ -65,14 +74,19 @@ npm run dev
 
 Open <http://localhost:3000>. Running the seed again is safe: it only adds exercises that don't exist yet.
 
-To fill the **production** database, run the same two commands once with the production branch's connection strings (Neon console, **Connect**, branch `production`) in place of the `dev` ones, then switch `.env.local` back. Migrations also run on every Vercel deploy (below); the seed does not.
+**Production** gets its tables on the first deploy (step 4), but the exercise list has to be seeded once by hand. Use the production branch's direct string for that one command; `.env.local` stays on `dev`:
+
+```bash
+DATABASE_URL='<production direct string>' npm run db:seed
+```
 
 ### 4. Deploy
 
-1. In Vercel, **Settings → Environment Variables**, add `APP_PASSWORD` (required: without it the app refuses to sign anyone in) and `GYM_TIMEZONE`.
-2. Push to GitHub. Vercel runs `npm run vercel-build`, which applies any new migrations and then builds.
-3. Seed production once if you haven't (step 3).
-4. On your iPhone, open the site in Safari, sign in with the passcode, then **Share → Add to Home Screen**.
+1. In Vercel, **Settings → Environment Variables**, add `APP_PASSWORD` for Production and Preview (required: without it the app refuses to sign anyone in). `GYM_TIMEZONE` only if you're not in `America/Edmonton`'s time zone.
+2. **Settings → Build and Deployment → Build Command**: turn **Override** on and enter `npm run vercel-build`, then **Save**. That script runs `prisma migrate deploy` and then `next build`, so every deploy applies new migrations first (production deploys to `production`, previews to `dev`). It only applies migrations that haven't run, so it is safe on every deploy.
+3. Push to GitHub. In the deployment's **Build Logs**, `prisma migrate deploy` should report the migrations applied (or none pending) before the build starts.
+4. Seed production once if you haven't (step 3).
+5. On your iPhone, open the site in Safari, sign in with the passcode, then **Share → Add to Home Screen**.
 
 ## Everyday use
 
@@ -118,3 +132,5 @@ Commit the new folder under `prisma/migrations/`; the next Vercel deploy applies
 - **`prisma migrate` hangs or fails with a prepared-statement error**: it is using the pooled string. Set `DATABASE_URL_UNPOOLED` to the direct one.
 - **The first request after a while is slow**: Neon's free tier pauses the database when idle; it wakes in about a second.
 - **"Today" is the wrong day**: set `GYM_TIMEZONE`.
+- **A preview build fails at `prisma migrate deploy`**: the Preview environment has no `DATABASE_URL` / `DATABASE_URL_UNPOOLED` (step 2).
+- **A connection string leaked** (pasted somewhere, in a screenshot): in Neon, pick the branch, **Roles → neondb_owner → Reset password**. For `production`, update both variables in Vercel (secret values can't be edited: delete and add again), then **Deployments → latest → ⋯ → Redeploy**. For `dev`, update `.env.local` and the Preview variables. Each branch has its own password, but a new branch starts with its parent's.
