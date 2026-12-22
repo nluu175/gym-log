@@ -1,7 +1,9 @@
 // Seeds the exercise list (the old Exercises sheet). Safe to run again: existing exercises are left as they are.
 // Run with: npx prisma db seed
-import "dotenv/config";
+import { config } from "dotenv";
 import { db } from "../lib/db";
+
+config({ path: [".env.local", ".env"], quiet: true });
 
 // Day, exercise, target, kind, start weight (lb)
 const PRESETS: [string, string, string, "weight" | "done", number?][] = [

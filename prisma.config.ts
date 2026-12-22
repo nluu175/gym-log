@@ -1,5 +1,8 @@
-import "dotenv/config";
+import { config } from "dotenv";
 import { defineConfig } from "prisma/config";
+
+// Same env files as Next.js, so one .env.local serves both.
+config({ path: [".env.local", ".env"], quiet: true });
 
 // The CLI (migrate, studio, seed) prefers Neon's direct connection; the app uses the pooled DATABASE_URL.
 export default defineConfig({
