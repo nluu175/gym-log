@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { fail, guarded, readJson, text } from "@/lib/api";
-import { deleteDay, getDay, renameDay } from "@/lib/data";
+import { deleteWorkout, getDay, setWorkoutDay } from "@/lib/data";
 import { isISODate } from "@/lib/dates";
 
 // GET /api/day?date=yyyy-mm-dd: every set logged that day.
@@ -17,7 +17,7 @@ export async function PATCH(request: NextRequest) {
   return guarded(request, async () => {
     const body = await readJson(request);
     if (!isISODate(body?.date)) return fail("Invalid date", 400);
-    await renameDay(body.date, text(body.day, 80));
+    await setWorkoutDay(body.date, text(body.day, 80));
     return Response.json({ ok: true });
   });
 }
@@ -27,7 +27,7 @@ export async function DELETE(request: NextRequest) {
   return guarded(request, async () => {
     const date = request.nextUrl.searchParams.get("date");
     if (!isISODate(date)) return fail("Invalid date", 400);
-    await deleteDay(date);
+    await deleteWorkout(date);
     return Response.json({ ok: true });
   });
 }

@@ -68,11 +68,11 @@ No internet? `npx prisma dev` runs a throwaway Postgres on your machine and prin
 ```bash
 npm install          # also generates the Prisma client
 npm run db:migrate   # creates the Exercise and Log tables
-npm run db:seed      # adds the preset days and their exercises
+npm run db:seed      # adds the five preset days and their exercises
 npm run dev
 ```
 
-Open <http://localhost:3000>. Running the seed again is safe: it only adds exercises that don't exist yet.
+Open <http://localhost:3000>. Running the seed again is safe: it only adds what's missing and never overwrites your changes.
 
 **Production** gets its tables on the first deploy (step 4), but the exercise list has to be seeded once by hand. Use the production branch's direct string for that one command; `.env.local` stays on `dev`:
 
@@ -94,15 +94,13 @@ DATABASE_URL='<production direct string>' npm run db:seed
 
 **Review or fix a day.** **History** shows a calendar. Tap a day, then **Open**: tap any set to change or delete it, **+** to add a set, or the day's name to change which preset it was.
 
-**Change the preset days.** There is no settings screen yet; edit the `Exercise` table with Prisma Studio (`npm run db:studio`) or Neon's **Tables** view:
+**Change your exercises and days.** The **Exercises** tab lists each day's exercises in order:
 
-| To… | Change |
-| --- | --- |
-| add an exercise to a day | add the day's exact name to its `days` list |
-| create a new day | put a new name in the `days` of its exercises |
-| reorder | `position`: lower comes first |
-| set a starting weight | `startWeight` (lb), used until you log it once |
-| hide an exercise from search | `hidden` = true (its past sets stay) |
+- Drag the handle on the left of a row to reorder a day.
+- Tap an exercise to change its name, type (weight × reps or just mark done), target, start weight and which days it's on. Turn off **Show in search** to retire it; its past sets stay. Only an exercise with no logged sets can be deleted.
+- **New** creates an exercise; **Add an exercise to …** puts an existing one on the day.
+- **Edit day** renames the day (past workouts with that name follow), moves it earlier or later in the day list, or deletes it. **+ Day** creates a new, empty day.
+- **All** lists every exercise A to Z; **Hidden** lists the retired and one-off ones.
 
 ## Changing the database
 
@@ -120,7 +118,7 @@ Commit the new folder under `prisma/migrations/`; the next Vercel deploy applies
 | --- | --- |
 | `app/gym-app.tsx` | the app shell; screens are chosen from the URL hash (`#history`, `#day/2026-12-19`, …) |
 | `app/components/` | one file per screen, plus shared UI |
-| `app/api/` | JSON routes: `home`, `day`, `month`, `sets`, `exercises`, `login` |
+| `app/api/` | JSON routes: `home`, `day`, `month`, `sets`, `exercises`, `days`, `login` |
 | `lib/data.ts` | every database query |
 | `lib/db.ts` | the Prisma client (Neon driver for Neon, node-postgres otherwise) |
 | `prisma/` | schema, migrations, seed |

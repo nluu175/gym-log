@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
 import { COOKIE, isAuthorized } from "@/lib/auth";
+import { HttpError } from "@/lib/data";
+import { Prisma } from "@/lib/generated/prisma/client";
 
 export const fail = (error: string, status: number) => Response.json({ error }, { status });
 
@@ -9,6 +11,8 @@ export async function guarded(request: NextRequest, handler: () => Promise<Respo
   try {
     return await handler();
   } catch (err) {
+    if (err instanceof HttpError) return fail(err.message, err.status);
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") return fail("Not found", 404);
     console.error(err);
     return fail("Couldn't reach the database", 502);
   }
@@ -25,3 +29,15 @@ export function optionalNumber(v: unknown, max: number, integer = false): number
 }
 
 export const text = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+
+export function idParam(raw: string): number | null {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/** A list of positive integer ids, or null when it isn't one. */
+export function idList(v: unknown): number[] | null {
+  if (!Array.isArray(v) || v.length > 500) return null;
+  const ids = v.map(Number);
+  return ids.every((id) => Number.isInteger(id) && id > 0) ? ids : null;
+}

@@ -63,7 +63,8 @@ export function DayView({
   const order = useMemo(() => {
     const ids: number[] = [];
     if (live && day) {
-      for (const ex of home.exercises) if (!ex.hidden && ex.days.includes(day)) ids.push(ex.id);
+      const preset = home.presets.find((p) => p.name === day);
+      for (const id of preset?.exerciseIds ?? []) if (!byId.get(id)?.hidden) ids.push(id);
     }
     for (const s of sets) ids.push(s.exerciseId);
     ids.push(...extras);
@@ -241,7 +242,7 @@ export function DayView({
                       {[
                         ex.target && (isOpen ? `Target ${ex.target}` : ex.target),
                         ex.kind === "weight" &&
-                          (isOpen && ex.previous ? `last time ${weightsText(ex.previous.sets)}` : !done && d.weight ? `last ${d.weight} lb` : ""),
+                          (isOpen && ex.previous ? `last time ${weightsText(ex.previous.sets)}` : !done && d.weight ? `${ex.previous ? "last" : "start"} ${d.weight} lb` : ""),
                       ]
                         .filter(Boolean)
                         .join(" · ") || (ex.kind === "done" && !done ? "Mark when done" : "")}

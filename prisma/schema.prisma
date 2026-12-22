@@ -1,4 +1,4 @@
-// Two tables: the exercises you can do, and one Log row per set you did.
+// Exercises, the preset days that list them (Day, DayExercise), and one Log row per set you did.
 
 generator client {
   provider = "prisma-client"
@@ -15,28 +15,47 @@ enum Kind {
 }
 
 model Exercise {
-  id          Int      @id @default(autoincrement())
-  name        String   @unique
-  kind        Kind     @default(weight)
+  id          Int           @id @default(autoincrement())
+  name        String        @unique
+  kind        Kind          @default(weight)
   /// What to aim for, e.g. "3 x 12" or "15-20 min".
-  target      String   @default("")
+  target      String        @default("")
   /// Weight to start from (lb) until the first set is logged.
   startWeight Float?
-  /// The preset days this exercise belongs to, e.g. {Push, "Pull + Biceps"}.
-  days        String[]
-  /// Order inside a day: lower comes first.
-  position    Int      @default(0)
-  /// One-off custom exercises: kept for their logs, left out of the picker.
-  hidden      Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  /// One-off custom exercises and retired ones: kept for their logs, left out of search.
+  hidden      Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  days        DayExercise[]
   logs        Log[]
+}
+
+/// A preset day, e.g. Push. Its exercises and their order are in DayExercise.
+model Day {
+  id        Int           @id @default(autoincrement())
+  name      String        @unique
+  /// Order in the day list: lower comes first.
+  position  Int           @default(0)
+  exercises DayExercise[]
+}
+
+model DayExercise {
+  dayId      Int
+  exerciseId Int
+  /// Order inside the day: lower comes first.
+  position   Int      @default(0)
+  day        Day      @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@id([dayId, exerciseId])
+  @@index([dayId, position])
 }
 
 model Log {
   id         Int      @id @default(autoincrement())
   /// The workout's calendar day, in the gym's time zone.
   date       DateTime @db.Date
-  /// The preset picked when the workout started, or "" for an empty workout.
+  /// The name of the day picked when the workout started, or "" for an empty workout.
+  /// Kept as text so a workout keeps its name if the day is deleted; renaming a day updates it.
   day        String   @default("")
   exerciseId Int
   exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)

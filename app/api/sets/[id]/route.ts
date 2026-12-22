@@ -1,11 +1,8 @@
 import type { NextRequest } from "next/server";
-import { fail, guarded, optionalNumber, readJson, text } from "@/lib/api";
+import { fail, guarded, idParam, optionalNumber, readJson, text } from "@/lib/api";
 import { deleteSet, updateSet } from "@/lib/data";
 
-async function idOf(ctx: RouteContext<"/api/sets/[id]">) {
-  const id = Number((await ctx.params).id);
-  return Number.isInteger(id) && id > 0 ? id : null;
-}
+const idOf = async (ctx: RouteContext<"/api/sets/[id]">) => idParam((await ctx.params).id);
 
 // PATCH { weight?, reps?, note? }: change a logged set.
 export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/sets/[id]">) {

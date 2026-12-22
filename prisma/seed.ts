@@ -1,4 +1,5 @@
-// Seeds the exercise list (the old Exercises sheet). Safe to run again: existing exercises are left as they are.
+// Seeds the preset days and their exercises (the old Exercises sheet).
+// Safe to run again: only what's missing is added; nothing you changed is overwritten.
 // Run with: npx prisma db seed
 import { config } from "dotenv";
 import { db } from "../lib/db";
@@ -48,19 +49,34 @@ const PRESETS: [string, string, string, "weight" | "done", number?][] = [
 ];
 
 async function main() {
-  // An exercise in several days (Warm up, Hammer Curl) becomes one row, so its last weight is shared.
-  const byName = new Map<string, { name: string; target: string; kind: "weight" | "done"; startWeight: number | null; days: string[]; position: number }>();
-  PRESETS.forEach(([day, name, target, kind, start], i) => {
-    const found = byName.get(name);
-    if (found) found.days.push(day);
-    else byName.set(name, { name, target, kind, startWeight: start ?? null, days: [day], position: name === "Warm up" ? 0 : i + 1 });
-  });
-
   const prisma = db();
-  for (const ex of byName.values()) {
-    await prisma.exercise.upsert({ where: { name: ex.name }, create: ex, update: {} });
+  const dayNames = [...new Set(PRESETS.map(([day]) => day))];
+  const days = new Map<string, number>();
+  for (const [i, name] of dayNames.entries()) {
+    const day = await prisma.day.upsert({ where: { name }, create: { name, position: i }, update: {} });
+    days.set(name, day.id);
   }
-  console.log(`Seeded ${byName.size} exercises.`);
+
+  // An exercise in several days (Warm up, Hammer Curl) is one row, so its last weight is shared.
+  const exercises = new Map<string, number>();
+  for (const [, name, target, kind, start] of PRESETS) {
+    if (exercises.has(name)) continue;
+    const ex = await prisma.exercise.upsert({
+      where: { name },
+      create: { name, target, kind, startWeight: start ?? null },
+      update: {},
+    });
+    exercises.set(name, ex.id);
+  }
+
+  const position = new Map<string, number>();
+  for (const [day, name] of PRESETS) {
+    const i = position.get(day) ?? 0;
+    position.set(day, i + 1);
+    const key = { dayId: days.get(day)!, exerciseId: exercises.get(name)! };
+    await prisma.dayExercise.upsert({ where: { dayId_exerciseId: key }, create: { ...key, position: i }, update: {} });
+  }
+  console.log(`Seeded ${dayNames.length} days and ${exercises.size} exercises.`);
 }
 
 main()
