@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exercises: a day's list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#bef264}a:hover{color:#d9f99d}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #09090b; color: #f4f4f5; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 56px 16px 12px">
+    <header style="display: flex; align-items: flex-end; justify-content: space-between; padding: 0 4px">
+      <div>
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em">Exercises</h1>
+        <p style="margin: 2px 0 0; font-size: 14px; color: #a1a1aa">34 exercises · 5 days</p>
+      </div>
+      <a href="EditExercise.dc.html" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 6px; border-radius: 999px; background: #bef264; color: #09090b; font-size: 15px; font-weight: 600; text-decoration: none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New
+      </a>
+    </header>
+
+    <nav aria-label="Days" style="display: flex; gap: 8px; overflow: hidden; margin: 0 -16px; padding: 0 16px">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+        <button aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+      </sc-for>
+    </nav>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px">
+      <p style="margin: 0; font-size: 14px; color: #a1a1aa">{{subtitle}}</p>
+      <sc-if value="{{isDay}}" hint-placeholder-val="{{true}}">
+        <a href="DayOptions.dc.html" style="min-height: 36px; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; text-decoration: none">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/></svg>
+          Edit day
+        </a>
+      </sc-if>
+    </div>
+
+    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+        <li style="display: flex; align-items: center; background: #18181b; border-radius: 16px">
+          <sc-if value="{{isDay}}" hint-placeholder-val="{{true}}">
+            <button aria-label="Drag to reorder {{r.name}}" style="width: 40px; height: 52px; border: 0; background: none; color: #71717a; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
+            </button>
+          </sc-if>
+          <a href="EditExercise.dc.html" style="{{r.linkStyle}}">
+            <span style="flex: 1; min-width: 0">
+              <span style="display: block; font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+              <span style="display: block; font-size: 13px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.meta}}</span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+        </li>
+      </sc-for>
+    </ul>
+
+    <sc-if value="{{isDay}}" hint-placeholder-val="{{true}}">
+      <button style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; flex-shrink: 0; border-radius: 16px; border: 1px dashed #3f3f46; background: none; color: #d4d4d8; font-size: 15px; font-weight: 500">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add an exercise to {{dayName}}
+      </button>
+    </sc-if>
+  </div>
+
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #27272a; padding: 8px 0 28px; background: #09090b">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #a1a1aa; text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
+      Today
+    </a>
+    <a href="History.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #a1a1aa; text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      History
+    </a>
+    <a href="Exercises.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #bef264; text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+      Exercises
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'Push' };
+  }
+  renderVals() {
+    const tab = this.state.tab;
+    const lists = {
+      'Push': [
+        ['Warm up', 'Mark done'],
+        ['Barbell Bench Press', '3 x 12 · last 120 lb'],
+        ['Dumbell Incline Press', '3 x 12 · last 40 lb'],
+        ['Overhead Shoulder Press', '3 x 12 · start 50 lb'],
+        ['Lateral Raises', '3 x 12 · last 15 lb'],
+        ['Pec Deck', '3 x 12 · last 90 lb'],
+        ['Tricep Pushdowns', '3 x 12'],
+        ['Back Extension', '3 x 12']
+      ],
+      'Legs': [
+        ['Warm up', 'Mark done'],
+        ['Smith Machine Squat', '3 x 12 · last 145 lb'],
+        ['Romanian Deadlift', '3 x 12 · last 155 lb'],
+        ['Bulgarian Split Squat', '3 x 12 · last 30 lb'],
+        ['Leg Curl', '3 x 12 · last 85 lb'],
+        ['Leg Extension', '3 x 12'],
+        ['Calf Raises', '3 x 12']
+      ],
+      'All': [
+        ['Assisted Pull Ups', 'Pull + Biceps'],
+        ['Back Extension', 'Push'],
+        ['Barbell Bench Press', 'Push'],
+        ['Bicycle Crunch', 'Mat abs'],
+        ['Bulgarian Split Squat', 'Legs'],
+        ['Cable Crunches', 'Biceps + Core + Cardio'],
+        ['Calf Raises', 'Legs'],
+        ['Cardio', 'Biceps + Core + Cardio']
+      ],
+      'Hidden': [
+        ['Sled push', 'One-off · not in any day']
+      ]
+    };
+    const names = ['Push', 'Pull + Biceps', 'Legs', 'Biceps + Core + Cardio', 'Mat abs', 'All', 'Hidden'];
+    const base = 'flex-shrink: 0; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; font-size: 14px; font-weight: 500; font-family: inherit;';
+    const isDay = tab !== 'All' && tab !== 'Hidden';
+    const list = lists[tab] || lists['Push'];
+    const counts = { 'Push': 8, 'Pull + Biceps': 8, 'Legs': 7, 'Biceps + Core + Cardio': 10, 'Mat abs': 5 };
+    return {
+      chips: names.map((n) => ({
+        label: n,
+        pressed: n === tab ? 'true' : 'false',
+        style: base + (n === tab ? ' background: #bef264; color: #09090b; font-weight: 600;' : ' background: #18181b; color: #d4d4d8;'),
+        pick: () => this.setState({ tab: n })
+      })),
+      isDay,
+      dayName: tab,
+      subtitle: isDay ? (counts[tab] + ' exercises · drag to reorder') : tab === 'All' ? '34 exercises, A to Z' : 'Kept for their logged sets, not shown in search',
+      rows: list.map(([name, meta]) => ({
+        name, meta,
+        linkStyle: 'flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px 0 ' + (isDay ? '0' : '16px') + '; color: #f4f4f5; text-decoration: none;'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

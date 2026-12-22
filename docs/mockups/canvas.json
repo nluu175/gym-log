@@ -1,1 +1,55 @@
-{"v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-21T23:40:00Z"}, "title": "Gym log mobile mockups", "launch": {"view": "canvas"}, "pages": [], "boards": {"Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 \u00b7 Today (home)", "radius": 28}, "PickDay.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 \u00b7 Start workout: pick a day", "radius": 28}, "Workout.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 \u00b7 Workout in progress", "radius": 28}, "AddExercise.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "4 \u00b7 Add any exercise", "radius": 28}, "History.dc.html": {"x": 0, "y": 1264, "w": 390, "h": 844, "title": "5 \u00b7 History calendar", "radius": 28}, "DayDetail.dc.html": {"x": 470, "y": 1264, "w": 390, "h": 844, "title": "6 \u00b7 Past day: review and edit", "radius": 28}, "EditSet.dc.html": {"x": 940, "y": 1264, "w": 390, "h": 844, "title": "7 \u00b7 Edit a set", "radius": 28}}, "order": ["Main.dc.html", "PickDay.dc.html", "Workout.dc.html", "AddExercise.dc.html", "History.dc.html", "DayDetail.dc.html", "EditSet.dc.html"], "notes": {"t1": {"x": 0, "y": -300, "text": "Log a workout", "kind": "title1", "maxW": 1800}, "t2": {"x": 0, "y": 964, "text": "Review and fix past days", "kind": "title1", "maxW": 1330}, "model": {"x": 1410, "y": 1264, "w": 390, "size": "m", "fill": "teal", "text": "Data model (Prisma + Neon)\n\nExercise: id, name, kind (weight | done), target (\"3 x 12\"), startWeight, days[] (presets it belongs to, e.g. Push), position, hidden (one-off custom exercises stay out of the picker)\n\nLog: id, date, day (preset picked when the workout started, changeable), exerciseId, setNumber, weight, reps, note, createdAt\n\nOne Log row = one set, so the same exercise can have several weights in a day.\n\nAuto-fill = weight of the most recent Log row for that exercise.\n\nUp next = the preset done least recently; Change day overrides it."}}, "designSystems": []}
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AddExercise.dc.html": { "h": 844, "radius": 28, "title": "4 · Add any exercise", "w": 390, "x": 1410, "y": 0 },
+    "DayDetail.dc.html": { "h": 844, "radius": 28, "title": "6 · Past day: review and edit", "w": 390, "x": 470, "y": 1264 },
+    "EditSet.dc.html": { "h": 844, "radius": 28, "title": "7 · Edit a set", "w": 390, "x": 940, "y": 1264 },
+    "History.dc.html": { "h": 844, "radius": 28, "title": "5 · History calendar", "w": 390, "x": 0, "y": 1264 },
+    "Main.dc.html": { "h": 844, "radius": 28, "title": "1 · Today (home)", "w": 390, "x": 0, "y": 0 },
+    "PickDay.dc.html": { "h": 844, "radius": 28, "title": "2 · Start workout: pick a day", "w": 390, "x": 470, "y": 0 },
+    "Workout.dc.html": { "h": 844, "radius": 28, "title": "3 · Workout in progress", "w": 390, "x": 940, "y": 0 },
+    "Exercises.dc.html": { "h": 844, "radius": 28, "title": "8 · Exercises tab: a day's list", "w": 390, "x": 0, "y": 2528, "is_interactive": true },
+    "EditExercise.dc.html": { "h": 844, "radius": 28, "title": "9 · Edit an exercise", "w": 390, "x": 470, "y": 2528, "is_interactive": true },
+    "DayOptions.dc.html": { "h": 844, "radius": 28, "title": "10 · Rename, add or delete a day", "w": 390, "x": 940, "y": 2528 }
+  },
+  "createdOnFiles": { "at": "2026-12-21T23:40:00Z", "v": 1 },
+  "designSystems": [],
+  "launch": { "view": "canvas" },
+  "noteOrder": ["t1", "t2", "model", "t3", "model2"],
+  "notes": {
+    "model": {
+      "fill": "teal",
+      "size": 24,
+      "text": "Data model (Prisma + Neon)\n\nExercise: id, name, kind (weight | done), target (\"3 x 12\"), startWeight, days[] (presets it belongs to, e.g. Push), position, hidden (one-off custom exercises stay out of the picker)\n\nLog: id, date, day (preset picked when the workout started, changeable), exerciseId, setNumber, weight, reps, note, createdAt\n\nOne Log row = one set, so the same exercise can have several weights in a day.\n\nAuto-fill = weight of the most recent Log row for that exercise.\n\nUp next = the preset done least recently; Change day overrides it.",
+      "w": 390,
+      "x": 1410,
+      "y": 1264
+    },
+    "t1": { "kind": "title1", "maxW": 1800, "text": "Log a workout", "w": 240, "x": 0, "y": -300 },
+    "t2": { "kind": "title1", "maxW": 1330, "text": "Review and fix past days", "w": 240, "x": 0, "y": 964 },
+    "t3": { "kind": "title1", "maxW": 1330, "text": "Manage exercises and days", "w": 240, "x": 0, "y": 2228 },
+    "model2": {
+      "fill": "orange",
+      "size": 24,
+      "text": "Data model change for these screens\n\nEach day needs its own exercise order (today one position is shared by every day, so Hammer Curl sits wrong on Biceps day).\n\nDay: id, name, position\nDayExercise: dayId, exerciseId, position\n\nThese replace Exercise.days and Exercise.position. Log keeps the day's name as text, so renaming a day renames its past workouts too.",
+      "w": 390,
+      "x": 1410,
+      "y": 2528
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "PickDay.dc.html",
+    "Workout.dc.html",
+    "AddExercise.dc.html",
+    "History.dc.html",
+    "DayDetail.dc.html",
+    "EditSet.dc.html",
+    "Exercises.dc.html",
+    "EditExercise.dc.html",
+    "DayOptions.dc.html"
+  ],
+  "pages": [],
+  "title": "Gym log mobile mockups"
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit an exercise</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#bef264}a:hover{color:#d9f99d}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #09090b; color: #f4f4f5; font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column; gap: 18px; padding: 44px 20px 24px; overflow: hidden">
+  <header style="display: flex; align-items: center; justify-content: space-between">
+    <a href="Exercises.dc.html" style="min-height: 44px; margin-left: -6px; display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 500; text-decoration: none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      Exercises
+    </a>
+    <a href="Exercises.dc.html" style="height: 40px; padding: 0 18px; display: flex; align-items: center; border-radius: 999px; background: #bef264; color: #09090b; font-size: 15px; font-weight: 600; text-decoration: none">Save</a>
+  </header>
+
+  <label style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; color: #a1a1aa">Name</span>
+    <input value="Barbell Bench Press" style="height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: #18181b; color: #f4f4f5; font-size: 17px; font-weight: 600; outline: none">
+  </label>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; color: #a1a1aa">Tracks</span>
+    <div role="radiogroup" aria-label="Tracks" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 14px; background: #18181b">
+      <button role="radio" aria-checked="true" style="height: 40px; border: 0; border-radius: 10px; background: #3f3f46; color: #f4f4f5; font-size: 14px; font-weight: 600">Weight × reps</button>
+      <button role="radio" aria-checked="false" style="height: 40px; border: 0; border-radius: 10px; background: none; color: #a1a1aa; font-size: 14px; font-weight: 500">Just mark done</button>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <label style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; color: #a1a1aa">Target</span>
+      <input value="3 x 12" style="height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: #18181b; color: #f4f4f5; font-size: 16px; outline: none; min-width: 0">
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; color: #a1a1aa">Start weight</span>
+      <span style="height: 48px; padding: 0 14px; border-radius: 14px; background: #18181b; display: flex; align-items: center; gap: 4px">
+        <input value="115" inputmode="decimal" aria-label="Start weight in lb" style="width: 100%; min-width: 0; border: 0; background: transparent; color: #f4f4f5; font-size: 16px; outline: none">
+        <span style="font-size: 14px; color: #a1a1aa">lb</span>
+      </span>
+    </label>
+  </div>
+  <p style="margin: -8px 0 0; font-size: 13px; line-height: 1.45; color: #a1a1aa">Start weight is used until the first set. Last logged: 125 lb on Mon, Dec 21.</p>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; color: #a1a1aa">Days</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="5">
+        <button aria-pressed="{{d.pressed}}" onClick="{{d.toggle}}" style="{{d.style}}">
+          <sc-if value="{{d.on}}" hint-placeholder-val="{{false}}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+          </sc-if>
+          {{d.name}}
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <label style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 14px; background: #18181b">
+    <span style="flex: 1">
+      <span style="display: block; font-size: 15px">Show in search</span>
+      <span style="display: block; font-size: 13px; color: #a1a1aa">Off hides it; its past sets stay</span>
+    </span>
+    <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 999px; background: #bef264; padding: 3px; box-sizing: border-box; display: flex; justify-content: flex-end"><span style="width: 22px; height: 22px; border-radius: 999px; background: #09090b"></span></span>
+    <input type="checkbox" checked aria-label="Show in search" style="position: absolute; opacity: 0; width: 1px; height: 1px">
+  </label>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px">
+    <button style="min-height: 44px; border: 0; background: none; color: #f87171; font-size: 15px; font-weight: 500">Delete exercise</button>
+    <p style="margin: 0; font-size: 13px; color: #a1a1aa; text-align: center">Only if it has no logged sets; otherwise hide it.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { on: { 'Push': true } };
+  }
+  renderVals() {
+    const names = ['Push', 'Pull + Biceps', 'Legs', 'Biceps + Core + Cardio', 'Mat abs'];
+    const base = 'height: 40px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-family: inherit;';
+    return {
+      days: names.map((name) => {
+        const on = !!this.state.on[name];
+        return {
+          name, on,
+          pressed: on ? 'true' : 'false',
+          style: base + (on ? ' border: 0; background: #bef264; color: #09090b; font-weight: 600;' : ' border: 1px solid #3f3f46; background: none; color: #d4d4d8; font-weight: 500;'),
+          toggle: () => this.setState({ on: { ...this.state.on, [name]: !on } })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

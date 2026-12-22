@@ -15,5 +15,8 @@ the canvas to see them; Share › Export there saves PNG or PDF copies if you wa
 | `History.dc.html` | Month calendar of past workouts with a summary of the selected day |
 | `DayDetail.dc.html` | A past day: every set, tap to edit, add sets or exercises |
 | `EditSet.dc.html` | Edit or delete one set |
+| `Exercises.dc.html` | Exercises tab: pick a day (or All, Hidden), reorder its exercises, add one |
+| `EditExercise.dc.html` | Edit an exercise: name, type, target, start weight, which days, hide, delete |
+| `DayOptions.dc.html` | Rename, reorder, add or delete a day |
 
 `canvas.json` holds the layout and the data-model note.
