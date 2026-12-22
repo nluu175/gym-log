@@ -248,8 +248,18 @@ export function DayView({
                         .join(" · ") || (ex.kind === "done" && !done ? "Mark when done" : "")}
                     </span>
                   </span>
-                  {done && !isOpen && (
-                    <span className="text-sm font-medium text-lime-300 tabular-nums">{ex.kind === "done" ? "Done" : weightsText(mine)}</span>
+                  {done && !isOpen && ex.kind === "done" && <span className="text-sm font-medium text-lime-300">Done</span>}
+                  {done && !isOpen && ex.kind === "weight" && (
+                    // One column per set: weight over reps, so each pair reads at a glance.
+                    <span className="flex shrink-0 gap-2.5 tabular-nums">
+                      <span className="sr-only">{mine.map((s) => `${s.weight ?? 0} lb × ${s.reps ?? "–"}`).join(", ")}</span>
+                      {mine.map((s) => (
+                        <span key={s.id} className="flex flex-col items-end leading-tight" aria-hidden>
+                          <span className="text-sm font-medium text-lime-300">{s.weight ?? 0}</span>
+                          <span className="text-xs text-zinc-400">{s.reps ?? "–"}</span>
+                        </span>
+                      ))}
+                    </span>
                   )}
                 </button>
 
